@@ -1835,3 +1835,7 @@ var _g25=gear;gear=function(av,x,y,s,look){const d=look<0?-1:1;
  if(av.item==="star"){const sx=x+d*42*s,sy=y-178*s;return `<g transform="translate(${sx},${sy}) scale(${s*.55})">${glow(0,0,46)}<path d="M0,-34 L9,-10 L34,-8 L14,8 L21,32 L0,18 L-21,32 L-14,8 L-34,-8 L-9,-10Z" fill="#ffe14d" ${ST}/></g>`}
  return _g25(av,x,y,s,look)};
 })();
+
+// ---------- grounding: a soft shadow under every standing figure ----------
+(function(){if(window.__shadowed)return;window.__shadowed=1;const _P=P;window.__figs=null;
+P=function(o){const g=_P(o);if(!o||o.wing||o.float||o.rot||o.noShadow)return g;const s=o.s||1,x=o.x||0,y=(o.y||0)+(o.kneel?24*s:0);if(window.__figs)window.__figs.push({x,y,s,kid:!!o.kid});return `<ellipse cx="${x}" cy="${(y+2*s).toFixed(1)}" rx="${((o.kid?26:32)*s).toFixed(1)}" ry="${(7*s).toFixed(1)}" fill="#1d120a" opacity=".2"/>`+g}})();
