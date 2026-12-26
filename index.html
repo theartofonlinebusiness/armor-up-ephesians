@@ -256,6 +256,16 @@ canvas#cf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
 .stop.xmas{font-size:26px}
 
 .setbrand{font-family:var(--hf);font-size:clamp(26px,6vw,36px);line-height:1.1;margin:0 0 6px;color:#ffd23f}.setsub{margin:0 auto 14px;max-width:440px;font-size:16px}
+
+.map{border-radius:18px}
+.map .stop{width:clamp(40px,8vw,58px);height:clamp(44px,8.8vw,64px);border-radius:46% 46% 50% 50%/30% 30% 70% 70%;background:#fff;color:#1d5f9e;border:3px solid #1d5f9e;box-shadow:0 4px 0 rgba(0,0,0,.25);font-size:clamp(16px,3vw,22px);font-family:var(--hf)}
+.map .stop.done{background:linear-gradient(#ffe066,#f5a623);color:#fff;border:3px solid #fff;box-shadow:0 0 0 3px #f5a623,0 4px 0 rgba(0,0,0,.25);font-size:clamp(20px,3.8vw,28px)}
+.map .stop.now{background:linear-gradient(#ff8a65,#e74c3c);color:#fff;border:3px solid #fff;box-shadow:0 0 0 4px #ffd23f,0 0 18px 6px rgba(255,210,63,.7);animation:pulse 1.4s infinite}
+.map .stop.wait{background:#fff;border:3px dashed #e74c3c;color:#e74c3c}
+.map .stop:disabled:not(.wait){opacity:.92}
+.map .stop.xmas{background:linear-gradient(#fff6d6,#ffe08a);border-color:#c9a227;font-size:clamp(20px,3.8vw,28px)}
+.map .bob{animation:bob 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes bob{50%{translate:0 -4px;rotate:-3deg}}
 </style>
 </head>
 <body class="k0">
@@ -371,21 +381,35 @@ function drawGate(){const P=[["e1rome","CLINK!",[44,8,"Write this down!"]],["e2d
 function gateOK(){return true}
 function untilMidnight(){const n=new Date(),m=new Date(n);m.setHours(24,0,0,0);const mins=Math.ceil((m-n)/6e4);const h=Math.floor(mins/60);return h?`${h}h ${mins%60}m`:`${mins}m`}
 function drawMap(s){
- const box=$("map");const W=box.clientWidth||600,H=box.clientHeight||375;const tall=H>W;
- const cols=4,rows=2,pts=[];
- for(let i=0;i<FIN;i++){const r=Math.floor(i/cols);let c=i%cols;if(r%2)c=cols-1-c;const wob=Math.sin(i*1.7)*0.18;
-  pts.push([ (0.09+0.82*c/(cols-1))*W, (0.26+0.5*(r+wob*0.6)/(rows-1))*H ])}
+ const box=$("map");const W=box.clientWidth||600,H=box.clientHeight||375;const tall=H>W*1.05;
+ const cols=tall?2:4,pts=[];
+ for(let i=0;i<FIN;i++){const r=Math.floor(i/cols);let c=i%cols;if(r%2)c=cols-1-c;const rows=Math.ceil(FIN/cols);const wob=Math.sin(i*1.9)*0.05;
+  pts.push(tall?[(0.24+0.52*c)*W+(i%2?-1:1)*W*0.04,(0.13+0.76*r/(rows-1)+wob)*H]:[(0.1+0.8*c/(cols-1))*W,(0.3+0.44*r+wob)*H])}
  let d=`M${pts[0][0]},${pts[0][1]}`;for(let i=1;i<FIN;i++){const p=pts[i-1],q=pts[i];const mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2;d+=` Q${p[0]},${p[1]} ${mx},${my}`}d+=` T${pts[FIN-1][0]},${pts[FIN-1][1]}`;
- const k=st.k,K=kid();
- const deco=k===0?
-  `<circle cx="${W*.92}" cy="${H*.12}" r="${Math.min(W,H)*.07}" fill="#f26b21" opacity=".25"/><path d="M0 ${H*.97} Q${W*.25} ${H*.9} ${W*.5} ${H*.97} T${W} ${H*.95} V${H} H0Z" fill="var(--main)" opacity=".18"/><path d="M${W*.02} ${H*.5} l${W*.05} -${H*.09} l${W*.05} ${H*.09}Z" fill="var(--acc)" opacity=".18"/>`
-  :`<g opacity=".12" fill="var(--main)">${[...Array(18)].map((_,i)=>`<circle cx="${(i*137)%W}" cy="${(i*89)%H}" r="${2+i%3}"/>`).join("")}</g><rect x="${W*.03}" y="${H*.04}" width="${W*.94}" height="${H*.92}" rx="18" fill="none" stroke="var(--main)" stroke-width="2" stroke-dasharray="2 8" opacity=".4"/>`;
+ const K=kid(),m=Math.min(W,H),S=v=>v*m/400;
+ const wave=(x,y,w)=>`<path d="M${x},${y} q${w/4},-${w/6} ${w/2},0 t${w/2},0" fill="none" stroke="#fff" stroke-width="${S(2.5)}" stroke-linecap="round" opacity=".55"/>`;
+ const waves=[...Array(16)].map((_,i)=>wave((i*173)%W,(i*97+40)%H,S(34))).join("");
+ const isle=(x,y,r)=>`<ellipse cx="${x}" cy="${y+r*.28}" rx="${r*1.5}" ry="${r*.75}" fill="#fff" opacity=".35"/><ellipse cx="${x}" cy="${y+r*.18}" rx="${r*1.3}" ry="${r*.62}" fill="#ffe08a" stroke="#e0a83a" stroke-width="${S(2)}"/><ellipse cx="${x-r*.5}" cy="${y-r*.05}" rx="${r*.5}" ry="${r*.28}" fill="#6fd16f"/>`;
+ const palm=(x,y,s)=>`<g transform="translate(${x},${y}) scale(${s})"><path d="M0,0 q4,-22 -2,-40" stroke="#8a5a34" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M-2,-40 q-18,-6 -26,6 M-2,-40 q16,-8 26,4 M-2,-40 q-6,-16 -20,-18 M-2,-40 q8,-16 22,-16" stroke="#2e9e4e" stroke-width="6" fill="none" stroke-linecap="round"/></g>`;
+ const temple=(x,y,s,label)=>`<g transform="translate(${x},${y}) scale(${s})"><path d="M-30,-34 H30 L22,-46 H-22Z" fill="#fff" stroke="#7a5230" stroke-width="2.5"/>${[-22,-11,0,11,22].map(c=>`<rect x="${c-3}" y="-34" width="6" height="30" fill="#fff" stroke="#7a5230" stroke-width="2"/>`).join("")}<rect x="-32" y="-6" width="64" height="7" fill="#fff" stroke="#7a5230" stroke-width="2.5"/><text x="0" y="20" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="15" fill="#fff" stroke="#1d5f9e" stroke-width="4" paint-order="stroke">${label}</text></g>`;
+ const ship=(x,y,s)=>`<g class="bob" transform="translate(${x},${y}) scale(${s})"><path d="M-30,0 H30 L22,14 H-22Z" fill="#b86b3a" stroke="#5a3418" stroke-width="2.5"/><path d="M0,0 V-46" stroke="#5a3418" stroke-width="3"/><path d="M2,-44 Q30,-28 2,-6Z" fill="#fff" stroke="#5a3418" stroke-width="2"/><path d="M-2,-40 Q-22,-26 -2,-10Z" fill="#ffd23f" stroke="#5a3418" stroke-width="2"/><path d="M0,-46 l12,4 l-12,4" fill="#e74c3c"/></g>`;
+ const gull=(x,y)=>`<path d="M${x-S(8)},${y} q${S(4)},-${S(6)} ${S(8)},0 q${S(4)},-${S(6)} ${S(8)},0" fill="none" stroke="#fff" stroke-width="${S(2.5)}" stroke-linecap="round"/>`;
+ const fish=(x,y,c)=>`<g transform="translate(${x},${y}) scale(${S(1)})"><path d="M-10,0 q10,-10 20,0 q-10,10 -20,0Z M10,0 l8,-6 v12Z" fill="${c}" stroke="#1d5f9e" stroke-width="1.5"/><circle cx="-4" cy="-1" r="1.6" fill="#1d5f9e"/></g>`;
+ const compass=(x,y,r)=>`<g transform="translate(${x},${y})"><circle r="${r}" fill="#fff" opacity=".85" stroke="#1d5f9e" stroke-width="${S(2)}"/><path d="M0,-${r*.85} L${r*.22},0 L0,${r*.85} L-${r*.22},0Z" fill="#e74c3c"/><path d="M-${r*.85},0 L0,${r*.22} L${r*.85},0 L0,-${r*.22}Z" fill="#1d5f9e" opacity=".8"/><text y="-${r*1.08}" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="${r*.6}" fill="#fff" stroke="#1d5f9e" stroke-width="3" paint-order="stroke">N</text></g>`;
+ const cur=Math.min(Math.max(s.n,1),FIN)-1,nx=Math.min(cur+1,FIN-1);const shx=(pts[cur][0]+pts[nx][0])/2,shy=(pts[cur][1]+pts[nx][1])/2+S(30);
  const p25=pts[FIN-1];
- box.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${deco}<path d="${d}" fill="none" stroke="var(--line)" stroke-width="10" stroke-linecap="round"/><path d="${d}" fill="none" stroke="var(--acc)" stroke-width="3" stroke-dasharray="8 10" stroke-linecap="round"/></svg>`+
+ box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs><linearGradient id="seaG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fe3ff"/><stop offset="1" stop-color="#2f9be8"/></linearGradient></defs><rect width="${W}" height="${H}" rx="${S(18)}" fill="url(#seaG)"/>${waves}
+ ${pts.map((p,i)=>isle(p[0],p[1],S(i===FIN-1?40:30))).join("")}
+ ${palm(pts[0][0]-S(44),pts[0][1]+S(8),S(.7))}${palm(pts[2][0]+S(42),pts[2][1]+S(8),S(.6))}${palm(pts[4][0]-S(40),pts[4][1]+S(10),S(.6))}
+ ${(()=>{const rx=pts[0][0]-S(72);return rx>=S(34)?temple(rx,pts[0][1]+S(20),S(.62),"ROME"):temple(pts[0][0],Math.max(pts[0][1]-S(48),S(58)),S(.7),"ROME")})()}${(()=>{let ex=p25[0]-S(80);if(ex<S(36))ex=p25[0]+S(80);return temple(ex,Math.min(p25[1]+S(24),H-S(24)),S(.75),"EPHESUS")})()}
+ <path d="${d}" fill="none" stroke="#fff6b0" stroke-width="${S(16)}" stroke-linecap="round" opacity=".55"/><path d="${d}" fill="none" stroke="#ffb300" stroke-width="${S(5)}" stroke-dasharray="${S(2)} ${S(11)}" stroke-linecap="round"/>
+ ${ship(shx,shy,S(.8))}${gull(W*.62,H*.08)}${gull(W*.7,H*.12)}${gull(W*.3,H*.06)}${fish(W*.45,H*.58,"#ff8a3d")}${fish(W*.82,H*.9,"#ffd23f")}${fish(W*.14,H*.88,"#ff5a8a")}${compass(W-S(34),H-S(36),S(20))}
+ ${[[.38,.18],[.8,.5],[.2,.62],[.6,.84]].map(([a,b])=>`<path transform="translate(${W*a},${H*b}) scale(${S(.8)})" d="M0,-9 L2.5,-2.5 L9,0 L2.5,2.5 L0,9 L-2.5,2.5 L-9,0 L-2.5,-2.5Z" fill="#fff"/>`).join("")}</svg>`+
   pts.slice(0,NCH).map((p,i)=>{const n=i+1,dn=K.done[n];let cls=dn?"done":(n===s.n?(s.open?"now":"wait"):"");
-   const me=(n===s.n)?`<div class="me-map" style="left:${p[0]/W*100}%;top:calc(${p[1]/H*100}% - 18px)">${avSvg(K.av)}</div>`:"";
-   return me+`<button class="stop ${cls}" style="left:${p[0]/W*100}%;top:${p[1]/H*100}%" data-ch="${n}" ${dn||(n===s.n&&s.open)?"":"disabled"} aria-label="Ephesians ${n}">${dn?CARDS[i][0]:n}</button>`}).join("")+(()=>{const dn=K.done[FIN],xo=false;const cls=dn?"done":((s.n===FIN&&s.open)?"now":(s.n===FIN?"wait":""));return (s.n===FIN||s.fin?`<div class="me-map" style="left:${p25[0]/W*100}%;top:calc(${p25[1]/H*100}% - 18px)">${avSvg(K.av)}</div>`:"")+`<button class="stop xmas ${cls}" style="left:${p25[0]/W*100}%;top:${p25[1]/H*100}%" data-ch="${FIN}" ${dn||(s.n===FIN&&s.open)?"":"disabled"} aria-label="Final adventure">📜</button>`})();
+   const me=(n===s.n)?`<div class="me-map" style="left:${p[0]/W*100}%;top:calc(${p[1]/H*100}% - 22px)">${avSvg(K.av)}</div>`:"";
+   return me+`<button class="stop ${cls}" style="left:${p[0]/W*100}%;top:${p[1]/H*100}%" data-ch="${n}" ${dn||(n===s.n&&s.open)?"":"disabled"} aria-label="Ephesians ${n}">${dn?CARDS[i][0]:n}</button>`}).join("")+(()=>{const dn=K.done[FIN];const cls=dn?"done":((s.n===FIN&&s.open)?"now":(s.n===FIN?"wait":""));return (s.n===FIN||s.fin?`<div class="me-map" style="left:${p25[0]/W*100}%;top:calc(${p25[1]/H*100}% - 22px)">${avSvg(K.av)}</div>`:"")+`<button class="stop xmas ${cls}" style="left:${p25[0]/W*100}%;top:${p25[1]/H*100}%" data-ch="${FIN}" ${dn||(s.n===FIN&&s.open)?"":"disabled"} aria-label="Final adventure">📜</button>`})();
 }
+
 // ---------- mission flow ----------
 let M=null;
 function shuffle(a,seed){a=a.slice();let x=seed*9301+49297;for(let i=a.length-1;i>0;i--){x=(x*9301+49297)%233280;const j=Math.floor(x/233280*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
